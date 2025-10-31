@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Quiz Interaktif Premium</title>
+<style>
+/* === LOCK SCREEN PREVENTION === */
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(120deg,#74ebd5,#acb6e5);
+  height: 100vh;
+  margin: 0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow: hidden;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Prevent zoom */
+* {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.container{
+  background:white;
+  border-radius:15px;
+  box-shadow:0 0 15px rgba(0,0,0,0.2);
+  width:360px;
+  max-width:95vw;
+  padding:20px;
+  text-align:center;
+  position:relative;
+  border: 2px solid #3498db;
+}
+
+h1{margin-bottom:10px}
+.option{
+  background:#f0f0f0;
+  margin:5px 0;
+  padding:10px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:.3s;
+}
+.option:hover{background:#dcdcdc}
+.option.correct{background:#2ecc71;color:white}
+.option.wrong{background:#e74c3c;color:white}
+.btn{
+  background:#3498db;
+  color:white;
+  border:none;
+  padding:10px 20px;
+  border-radius:8px;
+  cursor:pointer;
+  margin-top:10px;
+  transition:all 0.3s;
+}
+.btn:hover{background:#2980b9;transform:scale(1.05)}
+.btn:active{transform:scale(0.95)}
+.btn:disabled{background:#95a5a6;cursor:not-allowed;transform:none}
+
+#timer{font-weight:bold;color:#e74c3c;margin-top:10px;font-size:18px}
+#soundToggle{
+  position:absolute;top:10px;right:10px;
+  background:#27ae60;color:white;border:none;
+  border-radius:8px;padding:5px 10px;cursor:pointer;
+  transition:all 0.3s;
+}
+#soundToggle.off{background:#e74c3c}
+#startScreen{display:flex;flex-direction:column;align-items:center}
+#result{margin-top:15px;font-weight:bold;font-size:18px}
+#scoreDisplay{font-size:20px;font-weight:bold;color:#3498db;margin:10px 0}
+.progress-bar{
+  width:100%;
+  height:10px;
+  background:#f0f0f0;
+  border-radius:5px;
+  margin:10px 0;
+  overflow:hidden;
+}
+.progress{
+  height:100%;
+  background:#3498db;
+  width:0%;
+  transition:width 0.5s;
+}
+.audio-status {
+  margin-top: 10px;
+  padding: 5px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.audio-on { background: #d4edda; color: #155724; }
+.audio-off { background: #f8d7da; color: #721c24; }
+
+/* === NEW FEATURES STYLES === */
+.difficulty-selector {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+.diff-btn {
+  flex: 1;
+  padding: 8px;
+  border: 2px solid #bdc3c7;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.diff-btn.active {
+  border-color: #3498db;
+  background: #3498db;
+  color: white;
+}
+
+.powerup-container {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0;
+  justify-content: center;
+}
+.powerup {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  border: 2px solid #3498db;
+  background: white;
+  transition: all 0.3s;
+}
+.powerup:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.powerup.active {
+  background: #3498db;
+  color: white;
+  transform: scale(1.1);
+}
+
+.achievement-badge {
+  display: inline-block;
+  background: #f39c12;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 20px;
+  margin: 5px;
+  font-size: 12px;
+  animation: pop 0.5s ease-in-out;
+}
+
+@keyframes pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 15px 0;
+}
+.stat-item {
+  background: #f8f9fa;
+  padding: 10px;
+  border-radius: 8px;
+  border-left: 4px solid #3498db;
+}
+
+.theme-selector {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0;
+  justify-content: center;
+}
+.theme-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #ddd;
+  cursor: pointer;
+}
+.theme-btn.active {
+  border-color: #333;
+  transform: scale(1.2);
+}
+
+.streak-counter {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #e74c3c;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-weight: bold;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.category-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 15px 0;
+}
+.category-btn {
+  padding: 10px;
+  border: 2px solid #bdc3c7;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.category-btn.active {
+  border-color: #3498db;
+  background: #3498db;
+  color: white;
+}
+
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: #f00;
+  animation: fall 5s linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(100vh) rotate(360deg); }
+}
+
+/* === THEME VARIABLES === */
+:root {
+  --primary-color: #3498db;
+  --secondary-color: #2ecc71;
+  --danger-color: #e74c3c;
+  --warning-color: #f39c12;
+  --background: linear-gradient(120deg,#74ebd5,#acb6e5);
+  --card-bg: white;
+  --text-color: #333;
+}
+
+.theme-dark {
+  --primary-color: #9b59b6;
+  --secondary-color: #1abc9c;
+  --danger-color: #e74c3c;
+  --warning-color: #f1c40f;
+  --background: linear-gradient(120deg,#2c3e50,#34495e);
+  --card-bg: #2c3e50;
+  --text-color: #ecf0f1;
+}
+
+.theme-nature {
+  --primary-color: #27ae60;
+  --secondary-color: #2ecc71;
+  --danger-color: #e74c3c;
+  --warning-color: #f39c12;
+  --background: linear-gradient(120deg,#1abc9c,#16a085);
+  --card-bg: white;
+  --text-color: #2c3e50;
+}
+
+/* Apply theme variables */
+body {
+  background: var(--background);
+  color: var(--text-color);
+}
+.container {
+  background: var(--card-bg);
+  color: var(--text-color);
+}
+.btn {
+  background: var(--primary-color);
+}
+.option.correct {
+  background: var(--secondary-color);
+}
+.option.wrong {
+  background: var(--danger-color);
+}
+</style>
+</head>
+<body>
+
+<!-- Start Screen -->
+<div class="container" id="startScreen">
+  <h1>🎮 Quiz Interaktif Premium</h1>
+  
+  <!-- Difficulty Selector -->
+  <div class="difficulty-selector">
+    <div class="diff-btn active" data-diff="easy">Mudah ⭐</div>
+    <div class="diff-btn" data-diff="medium">Sedang ⭐⭐</div>
+    <div class="diff-btn" data-diff="hard">Sulit ⭐⭐⭐</div>
+  </div>
+
+  <!-- Category Selector -->
+  <div class="category-selector">
+    <div class="category-btn active" data-category="all">Semua Topik</div>
+    <div class="category-btn" data-category="general">Umum</div>
+    <div class="category-btn" data-category="science">Sains</div>
+    <div class="category-btn" data-category="entertainment">Hiburan</div>
+  </div>
+
+  <!-- Theme Selector -->
+  <div class="theme-selector">
+    <div class="theme-btn active" data-theme="default" style="background: linear-gradient(120deg,#74ebd5,#acb6e5);"></div>
+    <div class="theme-btn" data-theme="dark" style="background: linear-gradient(120deg,#2c3e50,#34495e);"></div>
+    <div class="theme-btn" data-theme="nature" style="background: linear-gradient(120deg,#1abc9c,#16a085);"></div>
+  </div>
+
+  <button class="btn" id="startBtn">🚀 Mulai Game</button>
+  
+  <div class="audio-status audio-off" id="audioStatus">🔇 Suara: Menunggu interaksi</div>
+  
+  <!-- Quick Stats -->
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div>Skor Terakhir</div>
+      <strong id="lastScore">-</strong>
+    </div>
+    <div class="stat-item">
+      <div>Skor Terbaik</div>
+      <strong id="bestScore">-</strong>
+    </div>
+    <div class="stat-item">
+      <div>Total Game</div>
+      <strong id="totalGames">0</strong>
+    </div>
+    <div class="stat-item">
+      <div>Accuracy</div>
+      <strong id="accuracy">0%</strong>
+    </div>
+  </div>
+
+  <!-- Achievements Preview -->
+  <div style="margin-top:15px;">
+    <h3>🏆 Pencapaian</h3>
+    <div id="achievementsPreview"></div>
+  </div>
+</div>
+
+<!-- Quiz Screen -->
+<div class="container" id="quizScreen" style="display:none;">
+  <div class="streak-counter" id="streakCounter" style="display:none;">🔥 0</div>
+  <button id="soundToggle">🔊 Musik</button>
+  
+  <h1>Quiz Interaktif</h1>
+  <div id="scoreDisplay">Skor: 0</div>
+  
+  <!-- Power-ups -->
+  <div class="powerup-container">
+    <button class="powerup" id="powerupTime" title="+10 Detik">⏱️</button>
+    <button class="powerup" id="powerup5050" title="50:50">🎯</button>
+    <button class="powerup" id="powerupDouble" title="2x Poin">💰</button>
+  </div>
+  
+  <div class="progress-bar">
+    <div class="progress" id="progressBar"></div>
+  </div>
+  
+  <div id="question"></div>
+  <div id="options"></div>
+  <div id="timer"></div>
+  
+  <button class="btn" id="nextBtn">Berikutnya</button>
+  <div id="result"></div>
+  
+  <!-- Active Effects -->
+  <div id="activeEffects"></div>
+</div>
+
+<!-- End Screen -->
+<div class="container" id="endScreen" style="display:none;">
+  <h1>🎉 Kuis Selesai!</h1>
+  <div id="finalScore" style="font-size:24px;font-weight:bold;margin:15px 0"></div>
+  
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div>Skor Akhir</div>
+      <strong id="finalLastScore">-</strong>
+    </div>
+    <div class="stat-item">
+      <div>Skor Terbaik</div>
+      <strong id="finalBestScore">-</strong>
+    </div>
+    <div class="stat-item">
+      <div>Waktu</div>
+      <strong id="finalTime">-</strong>
+    </div>
+    <div class="stat-item">
+      <div>Accuracy</div>
+      <strong id="finalAccuracy">-</strong>
+    </div>
+  </div>
+
+  <!-- New Achievements -->
+  <div id="newAchievements" style="margin:15px 0;"></div>
+
+  <button class="btn" id="restartBtn">🔄 Main Lagi</button>
+  <button class="btn" id="reviewBtn">📊 Review Jawaban</button>
+</div>
+
+<!-- Review Screen -->
+<div class="container" id="reviewScreen" style="display:none;">
+  <h1>📊 Review Jawaban</h1>
+  <div id="reviewContent"></div>
+  <button class="btn" id="backToMenuBtn">🏠 Menu Utama</button>
+</div>
+
+<script>
+// ====== PREVENT ZOOM AND EXIT ======
+document.addEventListener('touchstart', function(e) {
+  if (e.touches.length > 1) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('gesturestart', function(e) {
+  e.preventDefault();
+});
+
+document.addEventListener('gesturechange', function(e) {
+  e.preventDefault();
+});
+
+document.addEventListener('gestureend', function(e) {
+  e.preventDefault();
+});
+
+// Prevent context menu
+document.addEventListener('contextmenu', function(e) {
+  e.preventDefault();
+});
+
+// Prevent back button on mobile
+history.pushState(null, null, location.href);
+window.onpopstate = function(event) {
+  history.go(1);
+};
+
+// ====== ENHANCED AUDIO MANAGER ======
+class AudioManager {
+  constructor() {
+    this.sounds = {};
+    this.music = null;
+    this.audioEnabled = false;
+    this.musicEnabled = false;
+    this.init();
+  }
+
+  init() {
+    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    this.createSounds();
+    this.createBackgroundMusic();
+  }
+
+  createSounds() {
+    this.sounds = {
+      correct: this.createBeep(800, 0.3),
+      wrong: this.createBeep(200, 0.4),
+      timeUp: this.createBeep(400, 0.5),
+      click: this.createBeep(600, 0.1),
+      start: this.createRisingTone(),
+      finish: this.createFanfare(),
+      powerup: this.createBeep(1000, 0.2),
+      achievement: this.createFanfare()
+    };
+  }
+
+  createBeep(frequency, duration) {
+    return () => {
+      if (!this.audioEnabled) return;
+      
+      const oscillator = this.audioContext.createOscillator();
+      const gainNode = this.audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(this.audioContext.destination);
+      
+      oscillator.frequency.value = frequency;
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
+      
+      oscillator.start(this.audioContext.currentTime);
+      oscillator.stop(this.audioContext.currentTime + duration);
+    };
+  }
+
+  createRisingTone() {
+    return () => {
+      if (!this.audioEnabled) return;
+      
+      const oscillator = this.audioContext.createOscillator();
+      const gainNode = this.audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(this.audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(300, this.audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(800, this.audioContext.currentTime + 0.5);
+      
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
+      gainNode.gain.linearRampToValueAtTime(0.3, this.audioContext.currentTime + 0.1);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.5);
+      
+      oscillator.start(this.audioContext.currentTime);
+      oscillator.stop(this.audioContext.currentTime + 0.5);
+    };
+  }
+
+  createFanfare() {
+    return () => {
+      if (!this.audioEnabled) return;
+      
+      const times = [0, 0.3, 0.6, 0.9];
+      const frequencies = [523.25, 659.25, 783.99, 1046.50];
+      
+      times.forEach((time, index) => {
+        const oscillator = this.audioContext.createOscillator();
+        const gainNode = this.audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(this.audioContext.destination);
+        
+        oscillator.frequency.value = frequencies[index];
+        oscillator.type = 'sine';
+        
+        gainNode.gain.setValueAtTime(0, this.audioContext.currentTime + time);
+        gainNode.gain.linearRampToValueAtTime(0.3, this.audioContext.currentTime + time + 0.1);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + time + 0.3);
+        
+        oscillator.start(this.audioContext.currentTime + time);
+        oscillator.stop(this.audioContext.currentTime + time + 0.3);
+      });
+    };
+  }
+
+  createBackgroundMusic() {
+    this.music = {
+      play: () => {
+        if (!this.musicEnabled || !this.audioEnabled) return;
+        
+        this.musicOscillator = this.audioContext.createOscillator();
+        this.musicGain = this.audioContext.createGain();
+        
+        this.musicOscillator.connect(this.musicGain);
+        this.musicGain.connect(this.audioContext.destination);
+        
+        this.musicOscillator.type = 'sine';
+        this.musicGain.gain.value = 0.1;
+        
+        const melody = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+        let currentNote = 0;
+        
+        this.musicOscillator.frequency.value = melody[currentNote];
+        this.musicOscillator.start();
+        
+        this.musicInterval = setInterval(() => {
+          currentNote = (currentNote + 1) % melody.length;
+          this.musicOscillator.frequency.setValueAtTime(
+            melody[currentNote], 
+            this.audioContext.currentTime
+          );
+        }, 1000);
+      },
+      
+      stop: () => {
+        if (this.musicOscillator) {
+          clearInterval(this.musicInterval);
+          this.musicOscillator.stop();
+          this.musicOscillator = null;
+        }
+      }
+    };
+  }
+
+  enableAudio() {
+    if (this.audioContext.state === 'suspended') {
+      this.audioContext.resume();
+    }
+    this.audioEnabled = true;
+    this.updateAudioStatus();
+  }
+
+  disableAudio() {
+    this.audioEnabled = false;
+    this.musicEnabled = false;
+    this.music.stop();
+    this.updateAudioStatus();
+  }
+
+  toggleMusic() {
+    this.musicEnabled = !this.musicEnabled;
+    if (this.musicEnabled && this.audioEnabled) {
+      this.music.play();
+    } else {
+      this.music.stop();
+    }
+    return this.musicEnabled;
+  }
+
+  updateAudioStatus() {
+    const statusEl = document.getElementById('audioStatus');
+    if (this.audioEnabled) {
+      statusEl.textContent = '🔊 Suara: Aktif';
+      statusEl.className = 'audio-status audio-on';
+    } else {
+      statusEl.textContent = '🔇 Suara: Nonaktif';
+      statusEl.className = 'audio-status audio-off';
+    }
+  }
+
+  play(soundName) {
+    if (this.sounds[soundName] && this.audioEnabled) {
+      this.sounds[soundName]();
+    }
+  }
+}
+
+// ====== GAME DATA ======
+const soal = [
+  // General Knowledge
+  { pertanyaan:"Siapakah pacar Dede rifqi?", opsi:["Andin","Indah","Asri","Utari"], jawabanBenar:"Asri", category:"general" },
+  { pertanyaan:"Siapakah mantan terindah Asri?", opsi:["Sigit","Rizki","Tio","Zaki"], jawabanBenar:"Tio", category:"general" },
+  { pertanyaan:"Ibukota Jepang adalah?", opsi:["Tokyo","Kyoto","Osaka","Nagasaki"], jawabanBenar:"Tokyo", category:"general" },
+  { pertanyaan:"Planet terbesar di tata surya?", opsi:["Bumi","Jupiter","Saturnus","Mars"], jawabanBenar:"Jupiter", category:"science" },
+  { pertanyaan:"Penemu bola lampu?", opsi:["Tesla","Edison","Newton","Einstein"], jawabanBenar:"Edison", category:"science" },
+  { pertanyaan:"Gunung tertinggi di dunia?", opsi:["Kilimanjaro","Everest","Fuji","Alpen"], jawabanBenar:"Everest", category:"general" },
+  { pertanyaan:"Rumus kimia air?", opsi:["O2","H2O","CO2","NaCl"], jawabanBenar:"H2O", category:"science" },
+  { pertanyaan:"Bahasa resmi Brazil?", opsi:["Spanyol","Portugis","Prancis","Inggris"], jawabanBenar:"Portugis", category:"general" },
+  { pertanyaan:"2 + 2 x 2 = ?", opsi:["8","6","4","10"], jawabanBenar:"6", category:"science" },
+  { pertanyaan:"Presiden pertama Indonesia?", opsi:["Soekarno","Hatta","Soeharto","Megawati"], jawabanBenar:"Soekarno", category:"general" },
+  { pertanyaan:"Film Titanic disutradarai oleh?", opsi:["Steven Spielberg","James Cameron","Christopher Nolan","Peter Jackson"], jawabanBenar:"James Cameron", category:"entertainment" },
+  { pertanyaan:"Karakter utama One Piece?", opsi:["Naruto","Luffy","Goku","Saitama"], jawabanBenar:"Luffy", category:"entertainment" },
+  { pertanyaan:"Siapa pencipta lagu Indonesia Raya?", opsi:["WR Supratman","Ismail Marzuki","Soekarno","R. Maladi"], jawabanBenar:"WR Supratman", category:"history" },
+  { pertanyaan:"Anime Naruto berasal dari negara mana?", opsi:["Jepang","Korea","Cina","Thailand"], jawabanBenar:"Jepang", category:"entertainment" },
+  { pertanyaan:"Siapa ilmuwan yang menemukan gravitasi?", opsi:["Isaac Newton","Albert Einstein","Galileo Galilei","Nikola Tesla"], jawabanBenar:"Isaac Newton", category:"science" },
+  { pertanyaan:"Siapa sutradara film Inception?", opsi:["Christopher Nolan","James Cameron","Quentin Tarantino","Ridley Scott"], jawabanBenar:"Christopher Nolan", category:"entertainment" },
+  { pertanyaan:"Kapan Indonesia merdeka?", opsi:["17 Agustus 1945","10 November 1945","1 Juni 1945","20 Mei 1908"], jawabanBenar:"17 Agustus 1945", category:"history" },
+  { pertanyaan:"Karakter utama dalam anime Attack on Titan?", opsi:["Eren Yeager","Sasuke Uchiha","Tanjiro Kamado","Goku"], jawabanBenar:"Eren Yeager", category:"anime" },
+  { pertanyaan:"Apa nama planet terdekat dari matahari?", opsi:["Merkurius","Venus","Bumi","Mars"], jawabanBenar:"Merkurius", category:"science" },
+  { pertanyaan:"Ibukota Australia adalah?", opsi:["Sydney","Melbourne","Canberra","Perth"], jawabanBenar:"Canberra", category:"general" },
+  { pertanyaan:"Siapa penulis novel Harry Potter?", opsi:["J.K. Rowling","Suzanne Collins","Stephen King","George R.R. Martin"], jawabanBenar:"J.K. Rowling", category:"entertainment" },
+  { pertanyaan:"Negara dengan populasi terbanyak di dunia?", opsi:["India","Cina","Amerika Serikat","Indonesia"], jawabanBenar:"Cina", category:"general" },
+  { pertanyaan:"Berapa hasil dari 12 x 8?", opsi:["96","108","84","112"], jawabanBenar:"96", category:"math" },
+  { pertanyaan:"Film superhero dari Marvel yang memiliki perisai?", opsi:["Iron Man","Captain America","Hulk","Thor"], jawabanBenar:"Captain America", category:"entertainment" },
+  { pertanyaan:"Siapa tokoh utama dalam film Avatar (2009)?", opsi:["Jake Sully","Tony Stark","John Wick","Peter Parker"], jawabanBenar:"Jake Sully", category:"entertainment" },
+  { pertanyaan:"Gunung tertinggi di Indonesia?", opsi:["Gunung Kerinci","Gunung Rinjani","Gunung Semeru","Gunung Jayawijaya"], jawabanBenar:"Gunung Jayawijaya", category:"geography" },
+  { pertanyaan:"Negara mana yang dijuluki Negeri Tirai Bambu?", opsi:["Korea Selatan","Jepang","Cina","Vietnam"], jawabanBenar:"Cina", category:"geography" },
+  { pertanyaan:"Karakter utama anime Demon Slayer?", opsi:["Tanjiro Kamado","Naruto Uzumaki","Eren Yeager","Luffy"], jawabanBenar:"Tanjiro Kamado", category:"anime" },
+  { pertanyaan:"Siapa pahlawan wanita Indonesia yang memperjuangkan emansipasi?", opsi:["Kartini","Cut Nyak Dien","Martha Christina Tiahahu","Dewi Sartika"], jawabanBenar:"Kartini", category:"history" },
+  { pertanyaan:"Film 'The Lion King' diproduksi oleh studio apa?", opsi:["Disney","Pixar","DreamWorks","Universal"], jawabanBenar:"Disney", category:"entertainment" },
+  { pertanyaan:"Ibukota Mesir adalah?", opsi:["Kairo","Dubai","Teheran","Riyadh"], jawabanBenar:"Kairo", category:"geography" },
+  { pertanyaan:"Siapa karakter utama di film 'Spider-Man: No Way Home'?", opsi:["Peter Parker","Bruce Wayne","Clark Kent","Tony Stark"], jawabanBenar:"Peter Parker", category:"entertainment" },
+  { pertanyaan:"Siapa presiden Amerika Serikat pertama?", opsi:["George Washington","Abraham Lincoln","Thomas Jefferson","John Adams"], jawabanBenar:"George Washington", category:"history" },
+  { pertanyaan:"Siapa karakter utama di film 'Frozen'?", opsi:["Elsa","Anna","Olaf","Kristoff"], jawabanBenar:"Elsa", category:"entertainment" },
+  { pertanyaan:"Negara asal perusahaan Samsung?", opsi:["Jepang","Korea Selatan","Cina","Taiwan"], jawabanBenar:"Korea Selatan", category:"general" },
+  { pertanyaan:"Berapa sisi yang dimiliki segi delapan?", opsi:["6","8","10","12"], jawabanBenar:"8", category:"math" },
+  { pertanyaan:"Apa ibu kota negara Thailand?", opsi:["Bangkok","Phuket","Chiang Mai","Hanoi"], jawabanBenar:"Bangkok", category:"geography" },
+  { pertanyaan:"Siapa tokoh utama di serial 'Breaking Bad'?", opsi:["Walter White","Jesse Pinkman","Saul Goodman","Hank Schrader"], jawabanBenar:"Walter White", category:"entertainment" },
+  { pertanyaan:"Siapa penemu telepon?", opsi:["Alexander Graham Bell","Thomas Edison","Nikola Tesla","Benjamin Franklin"], jawabanBenar:"Alexander Graham Bell", category:"science" },
+  { pertanyaan:"Gunung Fuji terletak di negara mana?", opsi:["Jepang","Cina","Korea","Filipina"], jawabanBenar:"Jepang", category:"geography" },
+  { pertanyaan:"Apa hasil dari 9 + 6 x 2?", opsi:["21","30","18","27"], jawabanBenar:"21", category:"math" },
+  { pertanyaan:"Benua terbesar di dunia adalah?", opsi:["Asia","Afrika","Eropa","Amerika"], jawabanBenar:"Asia", category:"geography" },
+  { pertanyaan:"Film 'Avengers: Endgame' dirilis tahun berapa?", opsi:["2017","2018","2019","2020"], jawabanBenar:"2019", category:"entertainment" },
+  { pertanyaan:"Negara mana yang berbentuk kepulauan?", opsi:["Indonesia","Laos","Myanmar","Nepal"], jawabanBenar:"Indonesia", category:"geography" },
+  { pertanyaan:"Apa nama samurai legendaris dari Jepang?", opsi:["Miyamoto Musashi","Hattori Hanzo","Toyotomi Hideyoshi","Oda Nobunaga"], jawabanBenar:"Miyamoto Musashi", category:"history" },
+  { pertanyaan:"Tokoh utama anime 'Death Note' bernama?", opsi:["Light Yagami","L","Ryuk","Near"], jawabanBenar:"Light Yagami", category:"anime" },
+  { pertanyaan:"Planet merah disebut juga sebagai?", opsi:["Mars","Venus","Merkurius","Saturnus"], jawabanBenar:"Mars", category:"science" },
+  { pertanyaan:"Siapa penemu Facebook?", opsi:["Mark Zuckerberg","Elon Musk","Bill Gates","Larry Page"], jawabanBenar:"Mark Zuckerberg", category:"general" },
+  { pertanyaan:"Bahasa resmi Kanada adalah?", opsi:["Inggris dan Prancis","Inggris dan Spanyol","Prancis dan Italia","Inggris saja"], jawabanBenar:"Inggris dan Prancis", category:"general" },
+  { pertanyaan:"Kapan Perang Dunia II berakhir?", opsi:["1945","1940","1939","1950"], jawabanBenar:"1945", category:"history" },
+  { pertanyaan:"Karakter utama anime 'Dragon Ball' adalah?", opsi:["Goku","Vegeta","Piccolo","Trunks"], jawabanBenar:"Goku", category:"anime" },
+  { pertanyaan:"Siapa nama artis pemeran Iron Man di MCU?", opsi:["Robert Downey Jr.","Chris Evans","Chris Hemsworth","Mark Ruffalo"], jawabanBenar:"Robert Downey Jr.", category:"entertainment" }
+];
+
+// ====== GAME MANAGER ======
+class GameManager {
+  constructor() {
+    this.audioManager = new AudioManager();
+    this.currentDifficulty = 'easy';
+    this.currentCategory = 'all';
+    this.currentTheme = 'default';
+    this.userStats = this.loadStats();
+    this.achievements = this.loadAchievements();
+    this.powerUps = {
+      extraTime: { uses: 3, active: false },
+      fiftyFifty: { uses: 2, active: false },
+      doublePoints: { uses: 1, active: false }
+    };
+    this.currentGame = {
+      score: 0,
+      streak: 0,
+      timeSpent: 0,
+      correctAnswers: 0,
+      totalQuestions: 0,
+      startTime: 0,
+      selectedQuestions: [],
+      userAnswers: []
+    };
+    this.init();
+  }
+
+  init() {
+    this.setupEventListeners();
+    this.updateUI();
+    this.applyTheme('default');
+  }
+
+  setupEventListeners() {
+    // Difficulty buttons
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        this.currentDifficulty = e.target.dataset.diff;
+      });
+    });
+
+    // Category buttons
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        this.currentCategory = e.target.dataset.category;
+      });
+    });
+
+    // Theme buttons
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        this.applyTheme(e.target.dataset.theme);
+      });
+    });
+
+    // Power-up buttons
+    document.getElementById('powerupTime').addEventListener('click', () => this.usePowerUp('extraTime'));
+    document.getElementById('powerup5050').addEventListener('click', () => this.usePowerUp('fiftyFifty'));
+    document.getElementById('powerupDouble').addEventListener('click', () => this.usePowerUp('doublePoints'));
+
+    // Game control buttons
+    document.getElementById('startBtn').addEventListener('click', () => this.startGame());
+    document.getElementById('nextBtn').addEventListener('click', () => this.nextQuestion());
+    document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
+    document.getElementById('reviewBtn').addEventListener('click', () => this.showReview());
+    document.getElementById('backToMenuBtn').addEventListener('click', () => this.backToMenu());
+    document.getElementById('soundToggle').addEventListener('click', () => this.toggleMusic());
+  }
+
+  // ... (semua method lainnya akan dilanjutkan di bagian berikutnya)
+
+  startGame() {
+    this.audioManager.enableAudio();
+    this.audioManager.play('start');
+    this.audioManager.toggleMusic();
+    
+    // Reset current game
+    this.currentGame = {
+      score: 0,
+      streak: 0,
+      timeSpent: 0,
+      correctAnswers: 0,
+      totalQuestions: 10,
+      startTime: Date.now(),
+      selectedQuestions: this.selectQuestions(),
+      userAnswers: []
+    };
+
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizScreen').style.display = 'block';
+    
+    this.currentGame.currentQuestionIndex = 0;
+    this.showQuestion();
+    this.updatePowerUps();
+  }
+
+  selectQuestions() {
+    let filteredSoal = soal;
+    
+    // Filter by category
+    if (this.currentCategory !== 'all') {
+      filteredSoal = soal.filter(q => q.category === this.currentCategory);
+    }
+    
+    // Shuffle and select
+    return this.shuffleArray([...filteredSoal]).slice(0, this.currentGame.totalQuestions);
+  }
+
+  shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  showQuestion() {
+    const question = this.currentGame.selectedQuestions[this.currentGame.currentQuestionIndex];
+    document.getElementById('question').textContent = `${this.currentGame.currentQuestionIndex + 1}. ${question.pertanyaan}`;
+    
+    const optionsEl = document.getElementById('options');
+    optionsEl.innerHTML = '';
+    
+    this.shuffleArray([...question.opsi]).forEach(option => {
+      const btn = document.createElement('div');
+      btn.className = 'option';
+      btn.textContent = option;
+      btn.onclick = () => this.selectAnswer(option, question.jawabanBenar);
+      optionsEl.appendChild(btn);
+    });
+
+    this.startTimer();
+    this.updateUI();
+  }
+
+  startTimer() {
+    const time = this.getTimeForDifficulty();
+    this.currentTime = time;
+    document.getElementById('timer').textContent = `⏱️ ${time} detik`;
+    
+    this.timer = setInterval(() => {
+      this.currentTime--;
+      document.getElementById('timer').textContent = `⏱️ ${this.currentTime} detik`;
+      
+      if (this.currentTime <= 5) {
+        document.getElementById('timer').style.color = '#e74c3c';
+      }
+      
+      if (this.currentTime <= 0) {
+        this.timeUp();
+      }
+    }, 1000);
+  }
+
+  getTimeForDifficulty() {
+    const times = { easy: 20, medium: 15, hard: 10 };
+    return times[this.currentDifficulty];
+  }
+
+  selectAnswer(selected, correct) {
+    clearInterval(this.timer);
+    this.audioManager.play('click');
+    
+    const options = document.querySelectorAll('.option');
+    options.forEach(opt => {
+      opt.style.pointerEvents = 'none';
+      if (opt.textContent === correct) {
+        opt.classList.add('correct');
+      } else if (opt.textContent === selected && selected !== correct) {
+        opt.classList.add('wrong');
+      }
+    });
+
+    const isCorrect = selected === correct;
+    this.currentGame.userAnswers.push({
+      question: this.currentGame.selectedQuestions[this.currentGame.currentQuestionIndex].pertanyaan,
+      userAnswer: selected,
+      correctAnswer: correct,
+      isCorrect: isCorrect
+    });
+
+    if (isCorrect) {
+      this.currentGame.correctAnswers++;
+      this.currentGame.streak++;
+      this.currentGame.score += this.calculatePoints();
+      this.audioManager.play('correct');
+      document.getElementById('result').textContent = '✅ Benar! +' + this.calculatePoints() + ' Poin';
+      document.getElementById('result').style.color = '#2ecc71';
+      
+      // Show streak
+      if (this.currentGame.streak > 1) {
+        document.getElementById('streakCounter').style.display = 'block';
+        document.getElementById('streakCounter').textContent = `🔥 ${this.currentGame.streak}`;
+      }
+    } else {
+      this.currentGame.streak = 0;
+      this.audioManager.play('wrong');
+      document.getElementById('result').textContent = '❌ Salah!';
+      document.getElementById('result').style.color = '#e74c3c';
+      document.getElementById('streakCounter').style.display = 'none';
+    }
+
+    document.getElementById('nextBtn').disabled = false;
+    this.updateUI();
+    this.checkAchievements();
+  }
+
+  calculatePoints() {
+    let points = 10;
+    if (this.currentDifficulty === 'medium') points = 15;
+    if (this.currentDifficulty === 'hard') points = 20;
+    if (this.powerUps.doublePoints.active) points *= 2;
+    if (this.currentGame.streak > 3) points += 5; // Bonus streak
+    return points;
+  }
+
+  nextQuestion() {
+    this.audioManager.play('click');
+    this.currentGame.currentQuestionIndex++;
+    
+    if (this.currentGame.currentQuestionIndex < this.currentGame.selectedQuestions.length) {
+      this.showQuestion();
+      document.getElementById('nextBtn').disabled = true;
+      document.getElementById('result').textContent = '';
+      document.getElementById('streakCounter').style.display = 'none';
+    } else {
+      this.endGame();
+    }
+  }
+
+  endGame() {
+    this.currentGame.timeSpent = Math.floor((Date.now() - this.currentGame.startTime) / 1000);
+    this.updateStats();
+    this.checkAchievements();
+    
+    document.getElementById('quizScreen').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'block';
+    
+    const accuracy = Math.round((this.currentGame.correctAnswers / this.currentGame.totalQuestions) * 100);
+    document.getElementById('finalScore').textContent = `Skor: ${this.currentGame.score}`;
+    document.getElementById('finalLastScore').textContent = this.currentGame.score;
+    document.getElementById('finalBestScore').textContent = this.userStats.bestScore;
+    document.getElementById('finalTime').textContent = `${this.currentGame.timeSpent} detik`;
+    document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+    
+    this.showNewAchievements();
+    this.audioManager.play('finish');
+    this.createConfetti();
+  }
+
+  usePowerUp(type) {
+    if (this.powerUps[type].uses <= 0) return;
+    
+    this.audioManager.play('powerup');
+    this.powerUps[type].uses--;
+    this.powerUps[type].active = true;
+    
+    switch(type) {
+      case 'extraTime':
+        this.currentTime += 10;
+        document.getElementById('timer').textContent = `⏱️ ${this.currentTime} detik`;
+        break;
+      case 'fiftyFifty':
+        this.eliminateTwoOptions();
+        break;
+      case 'doublePoints':
+        setTimeout(() => {
+          this.powerUps[type].active = false;
+          this.updatePowerUps();
+        }, 30000); // 30 seconds
+        break;
+    }
+    
+    this.updatePowerUps();
+  }
+
+  eliminateTwoOptions() {
+    const question = this.currentGame.selectedQuestions[this.currentGame.currentQuestionIndex];
+    const options = document.querySelectorAll('.option');
+    const wrongOptions = Array.from(options).filter(opt => 
+      opt.textContent !== question.jawabanBenar
+    );
+    
+    // Shuffle and remove two wrong options
+    this.shuffleArray(wrongOptions).slice(0, 2).forEach(opt => {
+      opt.style.opacity = '0.3';
+      opt.style.pointerEvents = 'none';
+    });
+  }
+
+  updatePowerUps() {
+    document.getElementById('powerupTime').disabled = this.powerUps.extraTime.uses <= 0;
+    document.getElementById('powerup5050').disabled = this.powerUps.fiftyFifty.uses <= 0;
+    document.getElementById('powerupDouble').disabled = this.powerUps.doublePoints.uses <= 0;
+    
+    document.getElementById('powerupTime').title = `+10 Detik (${this.powerUps.extraTime.uses} left)`;
+    document.getElementById('powerup5050').title = `50:50 (${this.powerUps.fiftyFifty.uses} left)`;
+    document.getElementById('powerupDouble').title = `2x Poin (${this.powerUps.doublePoints.uses} left)`;
+  }
+
+  // ... (method lainnya seperti achievements, stats, themes)
+
+  applyTheme(theme) {
+    this.currentTheme = theme;
+    document.body.className = `theme-${theme}`;
+  }
+
+  updateStats() {
+    this.userStats.totalGames++;
+    this.userStats.totalScore += this.currentGame.score;
+    this.userStats.totalCorrect += this.currentGame.correctAnswers;
+    this.userStats.totalQuestions += this.currentGame.totalQuestions;
+    this.userStats.totalTime += this.currentGame.timeSpent;
+    
+    if (this.currentGame.score > this.userStats.bestScore) {
+      this.userStats.bestScore = this.currentGame.score;
+    }
+    
+    if (this.currentGame.streak > this.userStats.bestStreak) {
+      this.userStats.bestStreak = this.currentGame.streak;
+    }
+    
+    this.saveStats();
+    this.updateUI();
+  }
+
+  loadStats() {
+    const saved = localStorage.getItem('quizStats');
+    return saved ? JSON.parse(saved) : {
+      totalGames: 0,
+      totalScore: 0,
+      totalCorrect: 0,
+      totalQuestions: 0,
+      totalTime: 0,
+      bestScore: 0,
+      bestStreak: 0
+    };
+  }
+
+  saveStats() {
+    localStorage.setItem('quizStats', JSON.stringify(this.userStats));
+  }
+
+  updateUI() {
+    // Update score display
+    if (document.getElementById('scoreDisplay')) {
+      document.getElementById('scoreDisplay').textContent = `Skor: ${this.currentGame.score}`;
+    }
+    
+    // Update progress
+    if (document.getElementById('progressBar') && this.currentGame.selectedQuestions.length > 0) {
+      const progress = ((this.currentGame.currentQuestionIndex) / this.currentGame.selectedQuestions.length) * 100;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+    }
+    
+    // Update stats on start screen
+    const accuracy = this.userStats.totalQuestions > 0 ? 
+      Math.round((this.userStats.totalCorrect / this.userStats.totalQuestions) * 100) : 0;
+    
+    document.getElementById('lastScore').textContent = this.currentGame.score || '-';
+    document.getElementById('bestScore').textContent = this.userStats.bestScore;
+    document.getElementById('totalGames').textContent = this.userStats.totalGames;
+    document.getElementById('accuracy').textContent = `${accuracy}%`;
+  }
+
+  checkAchievements() {
+    const newAchievements = [];
+    
+    // First win
+    if (this.userStats.totalGames === 1 && !this.achievements.first_win) {
+      this.achievements.first_win = true;
+      newAchievements.push({ id: "first_win", name: "Pemenang Pertama", desc: "Selesaikan kuis pertama kali" });
+    }
+    
+    // Perfect score
+    if (this.currentGame.correctAnswers === this.currentGame.totalQuestions && !this.achievements.perfect_score) {
+      this.achievements.perfect_score = true;
+      newAchievements.push({ id: "perfect_score", name: "Sempurna!", desc: "Dapatkan skor 100%" });
+    }
+    
+    // Speed demon
+    if (this.currentGame.timeSpent < 120 && !this.achievements.speed_demon) {
+      this.achievements.speed_demon = true;
+      newAchievements.push({ id: "speed_demon", name: "Kilat", desc: "Selesaikan kuis dalam 2 menit" });
+    }
+    
+    // Streak master
+    if (this.currentGame.streak >= 5 && !this.achievements.streak_master) {
+      this.achievements.streak_master = true;
+      newAchievements.push({ id: "streak_master", name: "Kombo Master", desc: "5 jawaban benar berurutan" });
+    }
+    
+    // Save achievements
+    this.saveAchievements();
+    
+    return newAchievements;
+  }
+
+  showNewAchievements() {
+    const newAchievements = this.checkAchievements();
+    const container = document.getElementById('newAchievements');
+    
+    if (newAchievements.length > 0) {
+      container.innerHTML = '<h3>🏆 Pencapaian Baru!</h3>';
+      newAchievements.forEach(ach => {
+        const badge = document.createElement('div');
+        badge.className = 'achievement-badge';
+        badge.textContent = ach.name;
+        badge.title = ach.desc;
+        container.appendChild(badge);
+        this.audioManager.play('achievement');
+      });
+    }
+  }
+
+  loadAchievements() {
+    const saved = localStorage.getItem('quizAchievements');
+    return saved ? JSON.parse(saved) : {
+      first_win: false,
+      perfect_score: false,
+      speed_demon: false,
+      streak_master: false
+    };
+  }
+
+  saveAchievements() {
+    localStorage.setItem('quizAchievements', JSON.stringify(this.achievements));
+  }
+
+  createConfetti() {
+    for (let i = 0; i < 50; i++) {
+      setTimeout(() => {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        confetti.style.width = Math.random() * 10 + 5 + 'px';
+        confetti.style.height = Math.random() * 10 + 5 + 'px';
+        document.body.appendChild(confetti);
+        
+        setTimeout(() => confetti.remove(), 5000);
+      }, i * 100);
+    }
+  }
+
+  timeUp() {
+    clearInterval(this.timer);
+    this.audioManager.play('timeUp');
+    document.getElementById('result').textContent = '⏰ Waktu habis!';
+    document.getElementById('result').style.color = '#e74c3c';
+    
+    const options = document.querySelectorAll('.option');
+    options.forEach(opt => {
+      opt.style.pointerEvents = 'none';
+    });
+    
+    document.getElementById('nextBtn').disabled = false;
+  }
+
+  restartGame() {
+    this.audioManager.play('click');
+    document.getElementById('endScreen').style.display = 'none';
+    document.getElementById('startScreen').style.display = 'block';
+    this.resetPowerUps();
+  }
+
+  resetPowerUps() {
+    this.powerUps = {
+      extraTime: { uses: 3, active: false },
+      fiftyFifty: { uses: 2, active: false },
+      doublePoints: { uses: 1, active: false }
+    };
+  }
+
+  showReview() {
+    this.audioManager.play('click');
+    document.getElementById('endScreen').style.display = 'none';
+    document.getElementById('reviewScreen').style.display = 'block';
+    
+    const reviewContent = document.getElementById('reviewContent');
+    reviewContent.innerHTML = '';
+    
+    this.currentGame.userAnswers.forEach((answer, index) => {
+      const item = document.createElement('div');
+      item.style.marginBottom = '15px';
+      item.style.padding = '10px';
+      item.style.border = '1px solid #ddd';
+      item.style.borderRadius = '8px';
+      item.style.background = answer.isCorrect ? '#d4edda' : '#f8d7da';
+      
+      item.innerHTML = `
+        <strong>${index + 1}. ${answer.question}</strong><br>
+        Jawaban Anda: ${answer.userAnswer} ${answer.isCorrect ? '✅' : '❌'}<br>
+        Jawaban Benar: ${answer.correctAnswer}
+      `;
+      
+      reviewContent.appendChild(item);
+    });
+  }
+
+  backToMenu() {
+    this.audioManager.play('click');
+    document.getElementById('reviewScreen').style.display = 'none';
+    document.getElementById('startScreen').style.display = 'block';
+  }
+
+  toggleMusic() {
+    const musicOn = this.audioManager.toggleMusic();
+    const soundToggle = document.getElementById('soundToggle');
+    
+    if (musicOn) {
+      soundToggle.textContent = "🔊 Musik";
+      soundToggle.classList.remove("off");
+    } else {
+      soundToggle.textContent = "🔇 Mati";
+      soundToggle.classList.add("off");
+    }
+  }
+}
+
+// ====== INITIALIZE GAME ======
+const gameManager = new GameManager();
+
+// Prevent zoom and other unwanted behaviors
+document.addEventListener('DOMContentLoaded', function() {
+  // Disable double tap to zoom
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', function (event) {
+    const now = (new Date()).getTime();
+    if (now - lastTouchEnd <= 300) {
+      event.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, false);
+
+  // Disable pinch zoom
+  document.addEventListener('gesturestart', function (e) {
+    e.preventDefault();
+  });
+  
+  document.addEventListener('gesturechange', function (e) {
+    e.preventDefault();
+  });
+  
+  document.addEventListener('gestureend', function (e) {
+    e.preventDefault();
+  });
+});
+
+// Prevent leaving the page
+window.addEventListener('beforeunload', function (e) {
+  e.preventDefault();
+  e.returnValue = '';
+});
+</script>
+</body>
+</html>
